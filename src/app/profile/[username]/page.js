@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { listPosts, listUsers, getUser } from '../../../lib/api';
+import { listPosts, listUsers, getUser, followUser, unfollowUser } from '../../../lib/api';
 import { useCurrentUser } from '../../../lib/session';
 import AuthGate from '../../../components/AuthGate';
 
@@ -14,6 +14,8 @@ export default function ProfilePage() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [followLoading, setFollowLoading] = useState(false);
 
   useEffect(() => {
     loadProfile();
@@ -42,10 +44,18 @@ export default function ProfilePage() {
         const profileRes = await getUser(user.id);
         const profileData = profileRes.data?.dataValues || profileRes.data;
         setProfileUser({ ...user, ...profileData });
+        
+        // Verifica se já está seguindo
+        if (currentUser && currentUser.id !== user.id && profileData.followers) {
+          // Tenta carregar a lista de seguidores para verificar
+          // Por enquanto, usamos a informação do post se disponível
+          setIsFollowing(profileData.isFollowing || false);
+        }
       } catch (err) {
         // Se falhar, usa apenas os dados básicos
         console.error('Erro ao buscar detalhes do perfil:', err);
         setProfileUser({ ...user, followers: 0, following: 0 });
+        setIsFollowing(false);
       }
 
       // Filtra posts do usuário
@@ -63,6 +73,34 @@ export default function ProfilePage() {
       console.error('Erro ao carregar perfil:', err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleFollowToggle = async () => {
+    if (!currentUser || !profileUser) return;
+    
+    setFollowLoading(true);
+    try {
+      if (isFollowing) {
+        await unfollowUser(profileUser.id, currentUser.id);
+        setProfileUser(prev => ({
+          ...prev,
+          followers: (prev.followers || 0) - 1
+        }));
+        setIsFollowing(false);
+      } else {
+        await followUser(profileUser.id, currentUser.id);
+        setProfileUser(prev => ({
+          ...prev,
+          followers: (prev.followers || 0) + 1
+        }));
+        setIsFollowing(true);
+      }
+    } catch (err) {
+      console.error('Erro ao seguir/deixar de seguir:', err);
+      alert(err.message || 'Erro ao processar ação');
+    } finally {
+      setFollowLoading(false);
     }
   };
 
@@ -118,14 +156,32 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              {/* Botão Voltar */}
-              <div className="pt-4 text-right">
+              {/* Botões */}
+              <div className="pt-4 text-right flex gap-3 justify-end">
                 <button
                   onClick={() => router.push('/')}
                   className="rounded-full border-2 border-gray-300 bg-white px-6 py-2 font-semibold text-gray-700 hover:bg-gray-50"
                 >
                   ← Voltar ao Feed
                 </button>
+                
+                {currentUser && currentUser.id !== profileUser.id && (
+                  <button
+                    onClick={handleFollowToggle}
+                    disabled={followLoading}
+                    className={`rounded-full px-6 py-2 font-semibold transition-colors disabled:opacity-50 ${
+                      isFollowing
+                        ? 'border-2 border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                        : 'bg-blue-500 text-white hover:bg-blue-600'
+                    }`}
+                  >
+                    {followLoading
+                      ? '...'
+                      : isFollowing
+                      ? 'Seguindo'
+                      : 'Seguir'}
+                  </button>
+                )}
               </div>
             </div>
 
