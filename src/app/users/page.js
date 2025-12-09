@@ -44,7 +44,7 @@ export default function SearchPage() {
         await followUser(userId, currentUser.id);
       }
 
-      // Atualiza resultado local
+      
       setResults(prev =>
         prev.map(user =>
           user.id === userId

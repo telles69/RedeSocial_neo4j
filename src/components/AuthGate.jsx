@@ -50,7 +50,7 @@ export default function AuthGate({ children }) {
 }
 
 function AuthScreen({ onSignedIn }) {
-  const [mode, setMode] = useState('welcome'); // 'welcome', 'login', 'signup'
+  const [mode, setMode] = useState('welcome'); 
   const [form, setForm] = useState({ username: '', email: '', password: '', bio: '' });
   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
   const [loading, setLoading] = useState(false);
@@ -96,7 +96,7 @@ function AuthScreen({ onSignedIn }) {
     }
   };
 
-  // Tela de boas-vindas
+  
   if (mode === 'welcome') {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50">
@@ -135,7 +135,7 @@ function AuthScreen({ onSignedIn }) {
     );
   }
 
-  // Tela de login
+  
   if (mode === 'login') {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50">
@@ -202,7 +202,7 @@ function AuthScreen({ onSignedIn }) {
     );
   }
 
-  // Tela de cadastro
+  
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50">
       <form onSubmit={handleSignup} className="w-full max-w-md space-y-6 rounded-2xl border border-gray-200 bg-white p-8 shadow-xl">

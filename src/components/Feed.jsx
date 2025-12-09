@@ -25,8 +25,8 @@ export default function Feed({ newPost, currentUser }) {
       
       const postsList = (postsRes.data || []).map(p => {
         const post = p.dataValues || p;
-        // Se o post já vem com author da API, usa ele
-        // Senão, cria um objeto author básico
+        
+        
         if (!post.author && post.userId) {
           return {
             ...post,
@@ -40,7 +40,7 @@ export default function Feed({ newPost, currentUser }) {
         return post;
       });
       
-      // Ordena por data (mais recente primeiro)
+      
       postsList.sort((a, b) => 
         new Date(b.createdAt) - new Date(a.createdAt)
       );
@@ -71,14 +71,14 @@ export default function Feed({ newPost, currentUser }) {
     
     setLikingPosts(prev => new Set(prev).add(postId));
     
-    // Encontra o post atual para saber se já está curtido
+    
     const currentPost = posts.find(p => p.id === postId);
     const wasLiked = currentPost?.likedByUser;
     
     try {
       const response = await likePost(postId, currentUser.id);
       
-      // Atualiza contagem de likes localmente baseado na resposta
+      
       setPosts(prevPosts => 
         prevPosts.map(post => 
           post.id === postId 
@@ -172,7 +172,7 @@ export default function Feed({ newPost, currentUser }) {
         await followUser(userId, currentUser.id);
       }
 
-      // Atualiza estado local
+      
       setPosts(prevPosts =>
         prevPosts.map(post =>
           post.author.id === userId

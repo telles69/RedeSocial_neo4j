@@ -1,4 +1,4 @@
-// API client for the social network backend
+
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3333';
 
 async function request(path, options = {}) {
@@ -27,7 +27,7 @@ async function request(path, options = {}) {
   return data;
 }
 
-// User endpoints
+
 export const createUser = async ({ username, email, password, bio = '' }) =>
   request('/users', { 
     method: 'POST', 
@@ -45,7 +45,7 @@ export const searchUsers = async (query, currentUserId) => {
   return request(url);
 };
 
-// Post endpoints
+
 export const createPost = async ({ content, userId }) => 
   request('/posts', {
     method: 'POST',
@@ -63,7 +63,7 @@ export const likePost = async (postId, userId) =>
     body: JSON.stringify({ userId })
   });
 
-// Comment endpoints
+
 export const createComment = async (postId, { text, userId }) =>
   request(`/posts/${postId}/comments`, {
     method: 'POST',
@@ -73,7 +73,7 @@ export const createComment = async (postId, { text, userId }) =>
 export const listComments = async (postId) => 
   request(`/posts/${postId}/comments`);
 
-// User follow endpoints
+
 export const followUser = async (userId, followerId) =>
   request(`/users/${userId}/follow`, {
     method: 'POST',

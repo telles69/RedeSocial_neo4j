@@ -33,7 +33,7 @@ export default function Recommendations({ currentUser }) {
     setFollowingUser(userId);
     try {
       await followUser(userId, currentUser.id);
-      // Remove da lista após seguir
+      
       setUsers(prev => prev.filter(u => u.userId !== userId));
     } catch (err) {
       console.error('Erro ao seguir usuário:', err);

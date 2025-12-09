@@ -13,7 +13,7 @@ export default function FollowListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const type = params.type; // 'followers' ou 'following'
+  const type = params.type; 
   const title = type === 'followers' ? 'Seguidores' : 'Seguindo';
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export default function FollowListPage() {
     setLoading(true);
     setError('');
     try {
-      // Busca o usuário pelo username
+      
       const usersRes = await listUsers();
       const usersList = (usersRes.data || []).map(u => u.dataValues || u);
       const user = usersList.find(u => u.username === params.username);
@@ -37,7 +37,7 @@ export default function FollowListPage() {
 
       setProfileUser(user);
 
-      // Busca seguidores ou seguindo
+      
       const response = type === 'followers' 
         ? await getFollowers(user.id)
         : await getFollowing(user.id);

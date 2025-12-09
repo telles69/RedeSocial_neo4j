@@ -39,32 +39,32 @@ export default function ProfilePage() {
         return;
       }
 
-      // Busca informações detalhadas do perfil (com seguidores/seguindo)
+      
       try {
         const profileRes = await getUser(user.id);
         const profileData = profileRes.data?.dataValues || profileRes.data;
         setProfileUser({ ...user, ...profileData });
         
-        // Verifica se já está seguindo
+        
         if (currentUser && currentUser.id !== user.id && profileData.followers) {
-          // Tenta carregar a lista de seguidores para verificar
-          // Por enquanto, usamos a informação do post se disponível
+          
+          
           setIsFollowing(profileData.isFollowing || false);
         }
       } catch (err) {
-        // Se falhar, usa apenas os dados básicos
+        
         console.error('Erro ao buscar detalhes do perfil:', err);
         setProfileUser({ ...user, followers: 0, following: 0 });
         setIsFollowing(false);
       }
 
-      // Filtra posts do usuário
+      
       const allPosts = (postsRes.data || []).map(p => p.dataValues || p);
       const userPosts = allPosts.filter(post => 
         post.author?.username === params.username || post.userId === user.id
       );
 
-      // Ordena por data
+      
       userPosts.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
       
       setPosts(userPosts);
